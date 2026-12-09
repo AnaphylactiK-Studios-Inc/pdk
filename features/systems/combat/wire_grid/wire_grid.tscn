@@ -45,9 +45,10 @@ custom_data_layer_1/name = "Connections"
 custom_data_layer_1/type = 2
 sources/4 = SubResource("TileSetAtlasSource_jo6ac")
 
-[node name="WireGridPuzzle" type="CanvasLayer" unique_id=1668177632 node_paths=PackedStringArray("marker")]
+[node name="WireGridPuzzle" type="CanvasLayer" unique_id=1668177632 node_paths=PackedStringArray("marker", "grid")]
 script = ExtResource("1_wo383")
 marker = NodePath("Marker")
+grid = NodePath("Grid")
 
 [node name="Marker" type="Node2D" parent="." unique_id=1722739116 node_paths=PackedStringArray("grid")]
 script = ExtResource("2_3wu7a")

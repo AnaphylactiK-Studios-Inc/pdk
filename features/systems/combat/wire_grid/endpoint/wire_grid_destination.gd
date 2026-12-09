@@ -1,6 +1,8 @@
 extends WireGridEndpoint
 class_name WireGridDestination
 
+signal powered_changed(powered: bool)
+
 @export var on_texture: Texture2D
 @export var off_texture: Texture2D
 
@@ -11,6 +13,7 @@ class_name WireGridDestination
 
 		powered = value
 		update_texture()
+		powered_changed.emit(powered)
 
 func _ready():
 	super._ready()

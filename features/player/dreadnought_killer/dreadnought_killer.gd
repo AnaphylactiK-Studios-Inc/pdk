@@ -1,4 +1,5 @@
 extends Area3D
+class_name DreadnoughtKiller
 
 @export var grid_walkability: GridWalkability
 @export var grid_position: Vector2i = Vector2i.ZERO
@@ -51,6 +52,7 @@ func _ready() -> void:
 
 	_validate_start_position()
 	_snap_to_grid()
+	grid_walkability.occupy(grid_position, self)
 
 	_active = true
 
@@ -151,7 +153,9 @@ func try_move(direction: Vector2i) -> void:
 		bump_into_obstacle(direction)
 		return
 
+	grid_walkability.vacate(grid_position, self)
 	grid_position = target_grid_position
+	grid_walkability.occupy(grid_position, self)
 
 	var target_world_position: Vector3 = _grid.grid_to_world(
 		grid_position
