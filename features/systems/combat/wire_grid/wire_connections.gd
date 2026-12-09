@@ -15,6 +15,11 @@ func initialize():
 		push_error("WireConnections requires a WireGrid.")
 		return
 
+	# The grid may have been regenerated: forget the old power state so every
+	# powered cell gets its "on" visual again.
+	on_cells.clear()
+	cell_connections.clear()
+
 	remember_original_tiles()
 	refresh_all()
 

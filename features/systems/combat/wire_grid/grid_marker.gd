@@ -45,3 +45,14 @@ func update_position():
 	global_position = grid.to_global(
 		grid.map_to_local(cell_position)
 	)
+
+## Keeps the cursor inside the grid after it is regenerated at a new size.
+func clamp_to_grid():
+	if grid == null:
+		return
+
+	cell_position = Vector2i(
+		clampi(cell_position.x, 0, grid.size - 1),
+		clampi(cell_position.y, 0, grid.size - 1)
+	)
+	update_position()

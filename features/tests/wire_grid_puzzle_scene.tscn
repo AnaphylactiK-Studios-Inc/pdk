@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://ck1qmn7v3xbra" path="res://features/player/peanut/peanut-camera.tscn" id="9_sioyh"]
 [ext_resource type="Script" uid="uid://bwdd3jao2a60p" path="res://features/player/character_switcher/character_switcher.gd" id="10_yt6p3"]
 [ext_resource type="PackedScene" uid="uid://c3jtmtr37tnc0" path="res://features/systems/combat/wire_grid/wire_grid.tscn" id="11_yvqma"]
+[ext_resource type="PackedScene" path="res://features/systems/combat/enemy/passive_enemy/passive_enemy.tscn" id="12_pasen"]
 
 [sub_resource type="Resource" id="Resource_qnea6"]
 resource_local_to_scene = true
@@ -1899,3 +1900,9 @@ dreadnought_killer_camera = NodePath("../DkCharacter/Camera3D")
 character_switcher = NodePath("../CharacterSwitcher")
 
 [editable path="DkCharacter"]
+
+[node name="PassiveEnemy" parent="." node_paths=PackedStringArray("grid_walkability") instance=ExtResource("12_pasen")]
+grid_walkability = NodePath("../Walkability")
+grid_position = Vector2i(17, 8)
+movement_mode = 1
+wander_radius = 1

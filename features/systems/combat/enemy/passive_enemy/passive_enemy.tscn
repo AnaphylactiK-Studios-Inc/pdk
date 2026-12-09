@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/systems/combat/enemy/passive_enemy/passive_enemy.gd" id="1_passive"]
+[ext_resource type="Resource" path="res://features/systems/combat/enemy/difficulty/easy.tres" id="2_easy"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.35, 0.65, 0.4, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
+albedo_color = Color(0.95, 0.95, 0.8, 1)
+emission_enabled = true
+emission = Color(0.95, 0.95, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eye"]
+material = SubResource("StandardMaterial3D_eye")
+size = Vector3(0.8, 0.3, 0.2)
+
+[node name="PassiveEnemy" type="Node3D"]
+script = ExtResource("1_passive")
+puzzle_difficulty = ExtResource("2_easy")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("BoxMesh_body")
+
+[node name="Eye" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.85)
+mesh = SubResource("BoxMesh_eye")
