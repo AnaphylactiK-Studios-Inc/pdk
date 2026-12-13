@@ -80,6 +80,7 @@ const JUMP_EVENT := "event:/SFX/PC/Peanut/sfx_pntJump_nl"
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var interaction_area := $InteractionArea
 @onready var dash_dust: GPUParticles3D = $DashDust
+@onready var raycast_3d: RayCast3D = $peanut/RayCast3D
 
 var state: State = State.GROUNDED
 var gait: Gait = Gait.WALK
@@ -100,6 +101,8 @@ var _stand_offset := 0.0
 var _capsule: CapsuleShape3D
 var _foot_drop := 0.0
 
+var _grabbed_object: MoveableObject
+var _grabbed_object_offset: Vector3
 
 func _ready() -> void:
 	add_to_group(ControlsHint.SOURCE_GROUP)
@@ -137,24 +140,30 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if has_control:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		
 	var strength := minf(input.length(), 1.0)
 	var wish_dir := _camera_relative_direction(input)
-
+	
+	if _grabbed_object:
+		strength *= _grabbed_object.movement_penalty
+		
 	_sprint_input = _read_sprint(strength, on_floor)
 	_update_crawl(on_floor)
 	_update_gait(strength)
 
 	if _try_start_dash(wish_dir):
 		on_floor = is_on_floor()
-
+	
 	if state == State.DASH:
 		_move_dashing(delta)
 	else:
+		_try_start_pushing_and_pulling()
 		_apply_gravity(delta, on_floor)
 		_try_jump()
 		_move_walking(delta, wish_dir, strength, on_floor)
-
+	
 	_face_movement(delta, wish_dir)
+		
 	_update_state(on_floor, wish_dir)
 	_update_animation(wish_dir)
 
@@ -162,7 +171,9 @@ func _physics_process(delta: float) -> void:
 
 	_plant_feet(delta)
 	_update_steps(delta)
-
+	
+	if _grabbed_object:
+		_grabbed_object.follow_player_velocity(velocity)
 
 func is_controls_active() -> bool:
 	return has_control and can_process()
@@ -355,7 +366,7 @@ func _try_jump() -> void:
 	if not _pressed("jump") and velocity.y > 0.0 and state != State.GROUNDED:
 		velocity.y *= jump_release_damping
 
-	if _jump_buffer_timer <= 0.0 or _coyote_timer <= 0.0:
+	if _jump_buffer_timer <= 0.0 or _coyote_timer <= 0.0 or _grabbed_object:
 		return
 
 	_jump_buffer_timer = 0.0
@@ -391,6 +402,9 @@ func _move_walking(delta: float, wish_dir: Vector3, strength: float, on_floor: b
 
 
 func _face_movement(delta: float, wish_dir: Vector3) -> void:
+	if _grabbed_object:
+		return
+		
 	var facing := _dash_direction if state == State.DASH else wish_dir
 	if facing == Vector3.ZERO:
 		return
@@ -404,7 +418,7 @@ func _face_movement(delta: float, wish_dir: Vector3) -> void:
 # --- Dash ---
 
 func _try_start_dash(wish_dir: Vector3) -> bool:
-	if not _just_pressed("dash"):
+	if not _just_pressed("dash") or _grabbed_object:
 		return false
 	if state == State.DASH or _dash_cooldown_timer > 0.0:
 		return false
@@ -427,7 +441,50 @@ func _try_start_dash(wish_dir: Vector3) -> bool:
 	dash_started.emit(_dash_direction)
 	return true
 
+# --- Pushing and Pulling Objects ---
 
+func _try_start_pushing_and_pulling() -> void:
+	var is_moveable_object = (
+		raycast_3d.is_colliding() and raycast_3d.get_collider() is MoveableObject
+	)
+	if _pressed("interact") and is_moveable_object and not _grabbed_object:
+		_start_push_pull()
+
+	if _grabbed_object:
+		if not raycast_3d.is_colliding() or raycast_3d.get_collider() != _grabbed_object:
+			_grabbed_object.velocity = Vector3.ZERO
+			_grabbed_object = null
+		elif not _pressed("interact"):
+			_grabbed_object.velocity = Vector3.ZERO
+			_grabbed_object = null
+
+	if _grabbed_object:
+		global_position = _grabbed_object.global_position + _grabbed_object_offset
+
+
+func _start_push_pull() -> void:
+	if not raycast_3d.is_colliding() or not is_on_floor():
+		_grabbed_object = null
+		return
+
+	var collider = raycast_3d.get_collider()
+	if not collider is MoveableObject:
+		_grabbed_object = null
+		return
+
+	var player_height = global_position.y
+
+	_grabbed_object = collider
+
+	model.look_at(global_position + raycast_3d.get_collision_normal())
+
+	var direction = global_position - _grabbed_object.global_position
+	direction.y = 0
+	direction = direction.normalized() * (raycast_3d.target_position.length() - 0.25)
+
+	_grabbed_object_offset = direction
+	_grabbed_object_offset.y = player_height - _grabbed_object.global_position.y
+	
 ## The emitter sprays along its own +Z, so aim that opposite the dash and the
 ## dust trails off her heels. Restarting clears the last dash's puff, which
 ## otherwise lingers into a quick second dash.
