@@ -9,6 +9,9 @@ const DIRECTIONS: Array[int] = [TOP, RIGHT, BOTTOM, LEFT]
 
 const MAX_SCRAMBLE_ATTEMPTS := 10
 
+## Emitted when the player powers the destination. Not emitted while generating.
+signal solved
+
 @export var size := 5
 @export var waypoint_count := 2
 
@@ -22,32 +25,81 @@ var on_tiles: Dictionary = {}
 var off_tiles: Dictionary = {}
 var off_tile_connections: Dictionary = {}
 
+var _generating := false
+
 func _ready():
 	wire_connections = get_node_or_null("WireConnections") as WireConnections
+
+	if destination is WireGridDestination:
+		destination.powered_changed.connect(_on_destination_powered_changed)
+
+	generate()
+
+## Builds a fresh scrambled puzzle. Pass a size / waypoint count to resize the
+## grid (e.g. per enemy difficulty); -1 keeps the current value. Endpoints stay
+## on the same edges, scaled to the new size.
+func generate(new_size: int = -1, new_waypoint_count: int = -1) -> void:
+	var old_size := size
+
+	if new_size > 0:
+		size = new_size
+
+	if new_waypoint_count >= 0:
+		waypoint_count = new_waypoint_count
+
+	_generating = true
 
 	for endpoint in [source, destination]:
 		if endpoint:
 			endpoint.grid = self
-			endpoint.coordinate = snap_to_edge(endpoint.coordinate)
+			endpoint.coordinate = snap_to_edge(
+				_rescale_coordinate(endpoint.coordinate, old_size)
+			)
 
 	if not build_tile_lookup():
+		_generating = false
 		return
 
 	var generator := WireGridGenerator.new(self)
 	var path := generator.generate()
 
-	if wire_connections == null:
-		return
+	if wire_connections != null:
+		wire_connections.grid = self
+		wire_connections.initialize()
 
-	wire_connections.grid = self
-	wire_connections.initialize()
+		var attempts := 0
 
-	var attempts := 0
+		while is_solved() and attempts < MAX_SCRAMBLE_ATTEMPTS:
+			generator.scramble_path(path)
+			wire_connections.refresh_all()
+			attempts += 1
 
-	while is_solved() and attempts < MAX_SCRAMBLE_ATTEMPTS:
-		generator.scramble_path(path)
-		wire_connections.refresh_all()
-		attempts += 1
+	_generating = false
+
+func _rescale_coordinate(coordinate: Vector2i, old_size: int) -> Vector2i:
+	if old_size == size:
+		return coordinate
+
+	return Vector2i(
+		_rescale_axis(coordinate.x, old_size),
+		_rescale_axis(coordinate.y, old_size)
+	)
+
+func _rescale_axis(value: int, old_size: int) -> int:
+	if value < 0:
+		return -1
+
+	if value >= old_size:
+		return size
+
+	if old_size <= 1:
+		return 0
+
+	return roundi(float(value) * (size - 1) / (old_size - 1))
+
+func _on_destination_powered_changed(powered: bool) -> void:
+	if powered and not _generating:
+		solved.emit()
 
 func build_tile_lookup() -> bool:
 	on_tiles.clear()

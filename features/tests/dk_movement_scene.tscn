@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://cnmo45epcnbgj" path="res://features/world/grid/grid_cell.gd" id="4_qnpyv"]
 [ext_resource type="PackedScene" path="res://features/interface/minimap/minimap.tscn" id="5_minimap"]
 [ext_resource type="PackedScene" path="res://features/interface/controls_hint/controls_hint.tscn" id="9_ctrlhint"]
+[ext_resource type="PackedScene" uid="uid://c3jtmtr37tnc0" path="res://features/systems/combat/wire_grid/wire_grid.tscn" id="10_wirepz"]
+[ext_resource type="PackedScene" path="res://features/systems/combat/enemy/passive_enemy/passive_enemy.tscn" id="11_pasen"]
 
 [sub_resource type="Resource" id="Resource_qnea6"]
 resource_local_to_scene = true
@@ -1871,3 +1873,11 @@ surface_material_override/0 = SubResource("StandardMaterial3D_qnea6")
 [node name="ControlsHint" parent="." unique_id=1825830602 instance=ExtResource("9_ctrlhint")]
 
 [editable path="DkCharacter"]
+
+[node name="WireGridPuzzle" parent="." instance=ExtResource("10_wirepz")]
+
+[node name="PassiveEnemy" parent="." node_paths=PackedStringArray("grid_walkability") instance=ExtResource("11_pasen")]
+grid_walkability = NodePath("../Walkability")
+grid_position = Vector2i(17, 8)
+movement_mode = 1
+wander_radius = 1
