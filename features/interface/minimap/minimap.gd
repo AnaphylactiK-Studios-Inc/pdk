@@ -24,6 +24,10 @@ const PEANUT_GROUP := "peanut"
 @export var player_outline_color: Color = Color(0.09, 0.07, 0.03, 0.9)
 @export var peanut_color: Color = Color(0.95, 0.45, 0.75, 1.0)
 @export var peanut_outline_color: Color = Color(0.1, 0.03, 0.07, 0.9)
+@export var enemy_color: Color = Color(0.92, 0.28, 0.24, 1.0)
+@export var enemy_outline_color: Color = Color(0.1, 0.02, 0.02, 0.9)
+## Ring drawn around an enemy DK is currently fighting.
+@export var enemy_engaged_color: Color = Color(1.0, 0.95, 0.9, 1.0)
 ## Shrinks each drawn tile so neighbouring cells read as separate squares.
 @export var cell_inset: float = 1.0
 
@@ -35,6 +39,7 @@ var _map_pixels: Vector2 = Vector2.ZERO
 var _last_player_cell: Vector2 = Vector2.INF
 var _last_player_facing: float = INF
 var _last_peanut_cell: Vector2 = Vector2.INF
+var _last_enemy_state: PackedVector3Array = PackedVector3Array()
 
 func _ready() -> void:
 	_view = $MinimapView
@@ -166,13 +171,15 @@ func _process(_delta: float) -> void:
 	var cell := get_player_cell()
 	var facing := get_player_facing()
 	var peanut_cell := get_peanut_cell()
+	var enemy_state := _get_enemy_state()
 
-	if cell.is_equal_approx(_last_player_cell) 			and is_equal_approx(facing, _last_player_facing) 			and peanut_cell.is_equal_approx(_last_peanut_cell):
+	if cell.is_equal_approx(_last_player_cell) 			and is_equal_approx(facing, _last_player_facing) 			and peanut_cell.is_equal_approx(_last_peanut_cell) 			and enemy_state == _last_enemy_state:
 		return
 
 	_last_player_cell = cell
 	_last_player_facing = facing
 	_last_peanut_cell = peanut_cell
+	_last_enemy_state = enemy_state
 
 	_view.queue_redraw()
 
@@ -191,6 +198,33 @@ func get_peanut_cell() -> Vector2:
 	var local := _grid.to_local(peanut.global_position)
 
 	return Vector2(local.x, local.z) / _grid.cell_size
+
+## Live (not defeated) enemies on the grid.
+func get_enemies() -> Array[CombatEnemy]:
+	var enemies: Array[CombatEnemy] = []
+
+	for node in get_tree().get_nodes_in_group(CombatEnemy.GROUP):
+		var enemy := node as CombatEnemy
+
+		if enemy != null and enemy.is_inside_tree() and not enemy.is_defeated:
+			enemies.append(enemy)
+
+	return enemies
+
+func get_enemy_cell(enemy: CombatEnemy) -> Vector2:
+	var local := _grid.to_local(enemy.global_position)
+
+	return Vector2(local.x, local.z) / _grid.cell_size
+
+## One (x, y, engaged) entry per enemy, used to skip redraws when nothing moved.
+func _get_enemy_state() -> PackedVector3Array:
+	var state := PackedVector3Array()
+
+	for enemy in get_enemies():
+		var cell := get_enemy_cell(enemy)
+		state.append(Vector3(cell.x, cell.y, 1.0 if enemy.is_engaged else 0.0))
+
+	return state
 
 func get_player_facing() -> float:
 	if player == null or not player.is_inside_tree():
@@ -241,6 +275,7 @@ func _on_view_draw() -> void:
 				true
 			)
 
+	_draw_enemy_markers(origin)
 	_draw_peanut_marker(origin)
 	_draw_player_marker(origin)
 
@@ -290,6 +325,30 @@ func _draw_peanut_marker(origin: Vector2) -> void:
 
 	_view.draw_circle(centre, radius, peanut_color)
 	_view.draw_arc(centre, radius, 0.0, TAU, 16, peanut_outline_color, 1.0)
+
+func _draw_enemy_markers(origin: Vector2) -> void:
+	var radius := maxf(_cell_pixels * 0.4, 3.5)
+
+	for enemy in get_enemies():
+		var centre := origin + get_enemy_cell(enemy) * _cell_pixels
+
+		# Diamond, so enemies read differently from Peanut's circle
+		var points := PackedVector2Array([
+			centre + Vector2(0.0, -radius),
+			centre + Vector2(radius, 0.0),
+			centre + Vector2(0.0, radius),
+			centre + Vector2(-radius, 0.0)
+		])
+
+		_view.draw_colored_polygon(points, enemy_color)
+
+		var outline := points.duplicate()
+		outline.append(points[0])
+
+		_view.draw_polyline(outline, enemy_outline_color, 1.0)
+
+		if enemy.is_engaged:
+			_view.draw_arc(centre, radius * 1.5, 0.0, TAU, 20, enemy_engaged_color, 1.5)
 
 func _is_finite(value: Vector2) -> bool:
 	return is_finite(value.x) and is_finite(value.y)
