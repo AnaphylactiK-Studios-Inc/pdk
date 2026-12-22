@@ -173,8 +173,14 @@ func _physics_process(delta: float) -> void:
 	_update_steps(delta)
 	
 	if _grabbed_object:
-		_grabbed_object.follow_player_velocity(velocity)
+		# Prevent sideways movement when pushing / pulling
+		if abs(model.global_basis.z.x) > abs(model.global_basis.z.z):
+			velocity.z = 0.0
+		else:
+			velocity.x = 0.0
 
+		_grabbed_object.follow_player_velocity(velocity)
+		
 func is_controls_active() -> bool:
 	return has_control and can_process()
 
