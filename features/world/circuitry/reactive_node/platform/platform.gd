@@ -1,74 +1,84 @@
 extends ReactiveNode
 class_name Platform
 
-@export var platform: Node3D
 @export var move_height: float = 1.0
-@export var duration: float = 1.0
+@export var powered_speed: float = 2.0
+@export var gravity: float = 9.8
+@export var fall_speed: float = 3.0
+
+@onready var detection_area: Area3D = $Area3D
 
 var start_pos: Vector3
+var _bodies: Array[CharacterBody3D] = []
 
-var _tween: Tween
+var vertical_velocity: float = 0.0
+var _is_powered: bool = false
 var _pulse_pending := false
 
 func _ready() -> void:
-	start_pos = platform.position
+	start_pos = position
+
+	detection_area.body_entered.connect(_on_body_entered)
+	detection_area.body_exited.connect(_on_body_exited)
 
 	state_changed.connect(_on_state_changed)
 
 	super._ready()
 
+func _physics_process(delta: float) -> void:
+	var max_height := start_pos.y + move_height
+	var min_height := start_pos.y
+
+	if _is_powered:
+		vertical_velocity = powered_speed
+	else:
+		var highest_body: CharacterBody3D = null
+
+		for body in _bodies:
+			if !is_instance_valid(body):
+				continue
+
+			if highest_body == null or body.global_position.y > highest_body.global_position.y:
+				highest_body = body
+
+		if highest_body:
+			var body_velocity := highest_body.get_real_velocity().y
+			vertical_velocity = maxf(body_velocity, 0.0)
+		else:
+			vertical_velocity = maxf(
+				vertical_velocity - gravity * delta,
+				-fall_speed
+			)
+
+	var new_height := position.y + vertical_velocity * delta
+
+	new_height = clampf(new_height, min_height, max_height)
+
+	if new_height >= max_height or new_height <= min_height:
+		vertical_velocity = 0.0
+
+	position.y = new_height
+
+func _on_body_entered(body: Node3D) -> void:
+	if body is CharacterBody3D:
+		_bodies.append(body)
+
+func _on_body_exited(body: Node3D) -> void:
+	_bodies.erase(body)
+
+	if _bodies.is_empty() and !_is_powered:
+		vertical_velocity = 0.0
+
 func process_inputs() -> void:
 	set_state(_inputs_satisfied())
 
 func _on_state_changed(value: bool) -> void:
-	_move_platform(value)
+	_is_powered = value
 
 func _on_activation_received() -> void:
 	if is_on:
 		activate()
 		return
 
-	_move_platform(true, true)
-
-func _move_platform(raised: bool, pulse: bool = false) -> void:
-	if _tween != null:
-		_tween.kill()
-		_tween = null
-		_flush_pulse()
-		finish_execution()
-
-	var target := start_pos + Vector3.UP * move_height if raised else start_pos
-
-	var move_time := duration
-	if move_height != 0.0:
-		var remaining := platform.position.distance_to(target)
-		move_time *= clampf(remaining / absf(move_height), 0.0, 1.0)
-
-	if is_zero_approx(move_time) and !pulse:
-		platform.position = target
-		return
-
-	begin_execution()
-
-	_tween = create_tween()
-	_tween.set_trans(Tween.TRANS_SINE)
-	_tween.set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(platform, "position", target, move_time)
-
-	if pulse:
-		_pulse_pending = true
-		_tween.tween_callback(_flush_pulse)
-		_tween.tween_property(platform, "position", start_pos, duration)
-
-	_tween.tween_callback(_on_tween_finished)
-
-func _on_tween_finished() -> void:
-	_tween = null
-	finish_execution()
-
-func _flush_pulse() -> void:
-	if !_pulse_pending:
-		return
-
-	_pulse_pending = false
-	activate()
+	_is_powered = true
+	_pulse_pending = true

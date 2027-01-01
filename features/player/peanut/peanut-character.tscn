@@ -20,6 +20,9 @@ script = ExtResource("1_4v4dh")
 [node name="peanut" parent="." unique_id=1583545392 instance=ExtResource("2_wwoe8")]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
 
+[node name="RayCast3D" type="RayCast3D" parent="peanut" unique_id=1933575729]
+transform = Transform3D(0.1, 0, 0, 0, -8.8714475e-10, 0.1, 0, -0.02029551, -4.371139e-09, 0.00017590672, 0.014487356, 0.009298753)
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=557861621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
 shape = SubResource("CapsuleShape3D_ruy7h")

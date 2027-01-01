@@ -1,0 +1,230 @@
+[gd_scene format=3 uid="uid://c44cm5aac0nsi"]
+
+[ext_resource type="Texture2D" uid="uid://bp5ejxar7ql82" path="res://assets/2d/PLACEHOLDER_clear_sky.png" id="1_f1hkg"]
+[ext_resource type="PackedScene" path="res://features/interface/controls_hint/controls_hint.tscn" id="2_ldlo7"]
+[ext_resource type="PackedScene" uid="uid://di57l68jpvua" path="res://features/player/peanut/peanut-character.tscn" id="3_tsxd0"]
+[ext_resource type="PackedScene" uid="uid://ck1qmn7v3xbra" path="res://features/player/peanut/peanut-camera.tscn" id="4_bedo8"]
+[ext_resource type="PackedScene" uid="uid://dvvdf7v3n8562" path="res://features/world/objects/wall/wall.tscn" id="5_tx5g2"]
+[ext_resource type="PackedScene" uid="uid://d3mmdskg8uv0o" path="res://features/world/circuitry/reactive_node/wire/wire.tscn" id="7_tx1xv"]
+[ext_resource type="PackedScene" uid="uid://dseeod2iy4lrc" path="res://features/world/circuitry/reactive_node/signal_sustainer/signal_sustainer.tscn" id="9_jxux7"]
+[ext_resource type="PackedScene" uid="uid://ccditdaywowtc" path="res://features/world/circuitry/interactable_node/button/button.tscn" id="10_i2dfk"]
+[ext_resource type="PackedScene" uid="uid://cj7d1i6qq3tp" path="res://features/world/circuitry/reactive_node/delay_block/delay_block.tscn" id="11_nl2cb"]
+[ext_resource type="PackedScene" uid="uid://5a65xaleut14" path="res://features/world/circuitry/reactive_node/platform/platform.tscn" id="12_2rcm5"]
+[ext_resource type="PackedScene" uid="uid://b5v4ohd8tjkqk" path="res://features/world/objects/moveable_objects/crate/crate.tscn" id="14_lgbj2"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_yirpm"]
+panorama = ExtResource("1_f1hkg")
+filter = false
+
+[sub_resource type="Sky" id="Sky_f6pb0"]
+sky_material = SubResource("PanoramaSkyMaterial_yirpm")
+
+[sub_resource type="Environment" id="Environment_max6g"]
+background_mode = 2
+sky = SubResource("Sky_f6pb0")
+fog_light_energy = 1.44
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fyfm1"]
+albedo_color = Color(0.6004616, 0.8076863, 0.4930253, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_8fde8"]
+material = SubResource("StandardMaterial3D_fyfm1")
+size = Vector2(25, 25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_22fu7"]
+size = Vector3(25, 0.80892336, 25)
+
+[sub_resource type="VoxelGIData" id="VoxelGIData_yd7ox"]
+
+[node name="CircuitryTestScene" type="Node3D" unique_id=767040196]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1793835094]
+environment = SubResource("Environment_max6g")
+
+[node name="Plane" type="StaticBody3D" parent="." unique_id=300973135]
+transform = Transform3D(0.5537914, 0, 0, 0, 1, 0, 0, 0, 0.40642345, 0, 0, 5.4803834)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Plane" unique_id=742984944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027718902, -0.10374904, 0.05949071)
+mesh = SubResource("PlaneMesh_8fde8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plane" unique_id=670391606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49507728, 0)
+shape = SubResource("BoxShape3D_22fu7")
+
+[node name="Plane3" type="StaticBody3D" parent="." unique_id=1084902022]
+transform = Transform3D(0.30790856, 0, 0, 0, 1, 0, 0, 0, 0.054382596, 2.1520169, 0, 0.051395893)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Plane3" unique_id=469899404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027718902, -0.10374904, 0.05949071)
+mesh = SubResource("PlaneMesh_8fde8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plane3" unique_id=1757095907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49507728, 0)
+shape = SubResource("BoxShape3D_22fu7")
+
+[node name="Plane4" type="StaticBody3D" parent="." unique_id=1158303115]
+transform = Transform3D(0.30790856, 0, 0, 0, 1, 0, 0, 0, 0.054382596, -6.5449753, 0, 0.051395893)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Plane4" unique_id=638868692]
+transform = Transform3D(0.5053133, 0, 0, 0, 1, 0, 0, 0, 1.0000002, 6.1609983, -0.10374904, 0.05949074)
+mesh = SubResource("PlaneMesh_8fde8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plane4" unique_id=760425857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49507728, 0)
+shape = SubResource("BoxShape3D_22fu7")
+
+[node name="Plane5" type="StaticBody3D" parent="." unique_id=1120656941]
+transform = Transform3D(0.30790856, 0, 0, 0, 1, 0, 0, 0, 0.054382596, -2.832251, -0.21323204, 0.051395893)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Plane5" unique_id=2141364758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027718902, -0.10374904, 0.05949071)
+mesh = SubResource("PlaneMesh_8fde8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plane5" unique_id=887217895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49507728, 0)
+shape = SubResource("BoxShape3D_22fu7")
+
+[node name="Plane2" type="StaticBody3D" parent="." unique_id=1987365165]
+transform = Transform3D(0.5537914, 0, 0, 0, 1, 0, 0, 0, 0.40642345, 0, 0, -5.6971507)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Plane2" unique_id=694326092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027718902, -0.10374904, 0.05949071)
+mesh = SubResource("PlaneMesh_8fde8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plane2" unique_id=1907347419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49507728, 0)
+shape = SubResource("BoxShape3D_22fu7")
+
+[node name="VoxelGI" type="VoxelGI" parent="." unique_id=64284892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6310425, 0, 0)
+subdiv = 0
+size = Vector3(50, 25, 50)
+data = SubResource("VoxelGIData_yd7ox")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1131083438]
+transform = Transform3D(1, 0, 0, 0, -0.010973634, 0.9999398, 0, -0.9999398, -0.010973634, 2.6310425, 8.02878, 0)
+light_color = Color(0.79607844, 0.9137255, 1, 1)
+light_specular = 1.14
+shadow_enabled = true
+
+[node name="ControlsHint" parent="." unique_id=373612909 instance=ExtResource("2_ldlo7")]
+
+[node name="Peanut" parent="." unique_id=447074899 instance=ExtResource("3_tsxd0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9171562, 0.6228428, -5.082329)
+
+[node name="PeanutCamera" parent="." unique_id=338509011 instance=ExtResource("4_bedo8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.917156, 0.6228428, -37.08233)
+
+[node name="Circuit #3" type="Node" parent="." unique_id=1754314348]
+
+[node name="Wall5" parent="Circuit #3" unique_id=2045422693 instance=ExtResource("5_tx5g2")]
+transform = Transform3D(4.569809, 0, 0, 0, 1, 0, 0, 0, 1, -1.6931198, 0.409384, 1.5243917)
+
+[node name="Wall6" parent="Circuit #3" unique_id=7542091 instance=ExtResource("5_tx5g2")]
+transform = Transform3D(1.4455862, 0, 0, 0, 5.625853, 0, 0, 0, 1, -4.518681, 2.358334, -0.07153416)
+
+[node name="Circuitry" type="Node" parent="Circuit #3" unique_id=1322104509]
+
+[node name="Wire" parent="Circuit #3/Circuitry" unique_id=1234895057 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(-4.371139e-08, -1.8197422, 0, 1, -7.9543454e-08, 0, 0, 0, 1, -0.47744912, 0.36105716, 1.0256321)
+inputs = [NodePath("../Button")]
+
+[node name="Wire3" parent="Circuit #3/Circuitry" unique_id=811291578 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(-4.371139e-08, -1.703303, 0, 1, -7.445374e-08, 0, 0, 0, 1, -1.6979223, 0.36105716, 1.0256321)
+inputs = [NodePath("../DelayBlock")]
+
+[node name="Wire6" parent="Circuit #3/Circuitry" unique_id=1850777998 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(-4.371139e-08, -0.9419074, 0, 1, -4.117208e-08, 0, 0, 0, 1, -2.5010688, 0.36105716, 1.0256321)
+delay = 0.13
+inputs = [NodePath("../Wire3")]
+
+[node name="Wire7" parent="Circuit #3/Circuitry" unique_id=112736381 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(-4.371139e-08, -0.9419074, 0, 1, -4.117208e-08, 0, 0, 0, 1, -3.2471893, 0.36105716, 1.0256321)
+delay = 0.13
+inputs = [NodePath("../DelayBlock2")]
+
+[node name="Wire4" parent="Circuit #3/Circuitry" unique_id=2140277631 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(-0.99999994, 1.05375506e-07, 0, -1.5099579e-07, -0.69787043, 0, 0, 0, 1, -2.195851, 0.1378051, 1.0256321)
+delay = 0.25
+inputs = [NodePath("../Wire3")]
+
+[node name="Wire8" parent="Circuit #3/Circuitry" unique_id=977872282 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(-0.99999994, 1.05375506e-07, 0, -1.5099579e-07, -0.69787043, 0, 0, 0, 1, -3.5217595, 0.1378051, 1.0256321)
+delay = 0.13
+inputs = [NodePath("../Wire7")]
+
+[node name="Wire5" parent="Circuit #3/Circuitry" unique_id=2092524194 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(1, 0, 0, 0, -2.9150828e-08, 1, 0, -0.6668932, -4.371139e-08, -2.199634, -0.09365225, 0.83413315)
+delay = 0.25
+inputs = [NodePath("../Wire4")]
+
+[node name="Wire9" parent="Circuit #3/Circuitry" unique_id=555174635 node_paths=PackedStringArray("inputs") instance=ExtResource("7_tx1xv")]
+transform = Transform3D(1, 0, 0, 0, -2.9150828e-08, 1, 0, -0.6668932, -4.371139e-08, -3.5166693, -0.09365225, 0.83413315)
+delay = 0.13
+inputs = [NodePath("../Wire8")]
+
+[node name="Button" parent="Circuit #3/Circuitry" unique_id=1336324132 instance=ExtResource("10_i2dfk")]
+transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0.12147024, 0.3509609, 1.0421126)
+
+[node name="DelayBlock" parent="Circuit #3/Circuitry" unique_id=946165943 node_paths=PackedStringArray("inputs") instance=ExtResource("11_nl2cb")]
+transform = Transform3D(-4.371139e-09, -0.1, 0, 0.1, -4.371139e-09, 0, 0, 0, 0.1, -1.0843129, 0.3593941, 1.0207691)
+delay = 2.0
+inputs = [NodePath("../Wire")]
+
+[node name="DelayBlock2" parent="Circuit #3/Circuitry" unique_id=1041757506 node_paths=PackedStringArray("inputs") instance=ExtResource("11_nl2cb")]
+transform = Transform3D(-4.371139e-09, -0.1, 0, 0.1, -4.371139e-09, 0, 0, 0, 0.1, -2.8711488, 0.3593941, 1.0207691)
+delay = 2.0
+inputs = [NodePath("../Wire6")]
+
+[node name="SignalSustainer2" parent="Circuit #3/Circuitry" unique_id=2069321732 node_paths=PackedStringArray("inputs") instance=ExtResource("9_jxux7")]
+transform = Transform3D(-0.29999998, 6.294441e-08, -1.3027009e-15, 0, -2.9802322e-08, -0.29999998, -2.6226832e-08, -0.7200001, 1.4901161e-08, -2.201348, -0.09728982, 0.54707927)
+duration = 2.0
+inputs = [NodePath("../Wire5")]
+
+[node name="SignalSustainer3" parent="Circuit #3/Circuitry" unique_id=1387099847 node_paths=PackedStringArray("inputs") instance=ExtResource("9_jxux7")]
+transform = Transform3D(-0.29999998, 6.294441e-08, -1.3027009e-15, 0, -2.9802322e-08, -0.29999998, -2.6226832e-08, -0.7200001, 1.4901161e-08, -3.5104322, -0.09728982, 0.54707927)
+duration = 2.0
+inputs = [NodePath("../Wire9")]
+
+[node name="Platform2" parent="Circuit #3" unique_id=1944257392 node_paths=PackedStringArray("inputs") instance=ExtResource("12_2rcm5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2040286, 1.7641536, -0.0743804)
+move_height = 3.0
+powered_speed = 1.0
+inputs = [NodePath("../Circuitry/SignalSustainer3")]
+
+[node name="Platform" parent="Circuit #3" unique_id=1531490433 node_paths=PackedStringArray("inputs") instance=ExtResource("12_2rcm5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1965032, -0.14446723, -0.0743804)
+move_height = 2.0
+powered_speed = 1.0
+inputs = [NodePath("../Circuitry/SignalSustainer2")]
+
+[node name="Labels" type="Node" parent="." unique_id=105780741]
+
+[node name="Label3D" type="Label3D" parent="Labels" unique_id=1514752887]
+transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, 0.054933667, 0.12956831, 1.0030606)
+text = "Press to send signal"
+font_size = 12
+
+[node name="Label3D2" type="Label3D" parent="Labels" unique_id=153963452]
+transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -1.1341811, 0.2235696, 1.0030606)
+text = "Delay (2 Seconds)"
+font_size = 12
+
+[node name="Label3D3" type="Label3D" parent="Labels" unique_id=884129063]
+transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -2.8803182, 0.2235696, 1.0030606)
+text = "Delay (2 Seconds)"
+font_size = 12
+
+[node name="Label3D5" type="Label3D" parent="Labels" unique_id=271953373]
+transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -2.2927384, 0.12107217, 0.6021739)
+text = "Signal Sustainer (2 seconds)"
+font_size = 12
+
+[node name="Label3D6" type="Label3D" parent="Labels" unique_id=85306745]
+transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -3.4500592, 0.12107217, 0.6021739)
+text = "Signal Sustainer (2 seconds)"
+font_size = 12
+
+[node name="Crate" parent="." unique_id=1343472088 instance=ExtResource("14_lgbj2")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -1.033164, 0.44641244, -1.3495307)

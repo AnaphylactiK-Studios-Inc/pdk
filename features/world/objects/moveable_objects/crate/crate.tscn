@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://b5v4ohd8tjkqk"]
+
+[ext_resource type="Script" uid="uid://c28j4jm03mrsf" path="res://features/world/objects/moveable_objects/crate/crate.gd" id="1_y3n6d"]
+[ext_resource type="PackedScene" uid="uid://bd6msxwoqso6w" path="res://features/world/objects/moveable_objects/crate/model/SM_woodenCratePCC_02.fbx" id="2_r7ylk"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6e2t8"]
+size = Vector3(0.9552307, 0.9758377, 1)
+
+[node name="Box" type="CharacterBody3D" unique_id=1343472088]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+collision_layer = 9
+script = ExtResource("1_y3n6d")
+movement_penalty = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=788627474]
+transform = Transform3D(1.4999998, 0, 0, 0, 1.4999998, 0, 0, 0, 1.4999998, 0.0042343154, 0.041925907, 0)
+shape = SubResource("BoxShape3D_6e2t8")
+
+[node name="SM_woodenCratePCC_02" parent="." unique_id=570631195 instance=ExtResource("2_r7ylk")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -0.026330011, -0.6590694, 0.02866579)
